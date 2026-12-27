@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<title>RezoGram Reels</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#000;color:#fff;overflow:hidden;height:100vh}
+.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(to bottom,rgba(0,0,0,.8),transparent)}
+.top h1{font-size:20px;font-weight:800;letter-spacing:.5px}
+.up-btn{background:#ff2e63;color:#fff;border:0;padding:8px 14px;border-radius:20px;font-weight:700;font-size:14px;cursor:pointer}
+#reels{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}
+.reel{position:relative;height:100vh;width:100%;scroll-snap-align:start;background:#111;display:flex;align-items:center;justify-content:center}
+.reel video{width:100%;height:100%;object-fit:cover}
+.info{position:absolute;bottom:24px;left:14px;right:80px;z-index:10;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+.user{font-weight:700;font-size:15px;margin-bottom:6px}
+.cap{font-size:14px;line-height:1.4}
+.actions{position:absolute;bottom:28px;right:12px;z-index:10;display:flex;flex-direction:column;gap:18px;align-items:center}
+.act{background:rgba(0,0,0,.45);border:0;color:#fff;width:48px;height:48px;border-radius:50%;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.act span{font-size:11px;margin-top:2px}
+.liked{color:#ff2e63}
+.empty{text-align:center;padding:24px;color:#aaa}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.box{background:#1e293b;width:100%;max-width:400px;padding:18px;border-radius:14px}
+.box h3{margin-bottom:12px}
+.box input{width:100%;padding:10px;margin-top:10px;border-radius:8px;border:0;font-size:15px}
+.box button{width:100%;padding:12px;margin-top:12px;border-radius:8px;border:0;font-weight:700;font-size:15px;cursor:pointer}
+.save{background:#38bdf8;color:#0f172a}
+.close{background:#475569;color:#fff}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>RezoGram</h1>
+  <button class="up-btn" id="openUp">+ আপলোড</button>
+</div>
+
+<div id="reels">
+  <div class="reel" id="emptyMsg">
+    <div class="empty">
+      <p style="font-size:18px;margin-bottom:10px">এখনো কোনো রিলস নেই</p>
+      <p>ওপরের <b>+ আপলোড</b> বাটনে চেপে<br>তোমার গ্যালারি থেকে ভিডিও দাও</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="upModal">
+  <div class="box">
+    <h3>নতুন রিলস আপলোড করো</h3>
+    <input type="file" id="vidFile" accept="video/*">
+    <input type="text" id="capTxt" placeholder="ক্যাপশন লেখো...">
+    <button class="save" id="postBtn">রিলসে পোস্ট করো</button>
+    <button class="close" id="closeUp">বাতিল</button>
+  </div>
+</div>
+
+<script>
+const reels=document.getElementById('reels'),
+emptyMsg=document.getElementById('emptyMsg'),
+upModal=document.getElementById('upModal'),
+openUp=document.getElementById('openUp'),
+closeUp=document.getElementById('closeUp'),
+vidFile=document.getElementById('vidFile'),
+capTxt=document.getElementById('capTxt'),
+postBtn=document.getElementById('postBtn');
+
+openUp.onclick=()=>upModal.classList.add('open');
+closeUp.onclick=()=>upModal.classList.remove('open');
+
+postBtn.onclick=()=>{
+  const f=vidFile.files[0];
+  if(!f)return alert('আগে একটা ভিডিও বেছে নাও');
+  if(emptyMsg)emptyMsg.remove();
+  const url=URL.createObjectURL(f);
+  const el=document.createElement('div');
+  el.className='reel';
+  el.innerHTML=`
+    <video src="${url}" autoplay loop playsinline controls></video>
+    <div class="info">
+      <div class="user">@rezaul_official</div>
+      <div class="cap">${capTxt.value.trim()||'নতুন রিলস'}</div>
+    </div>
+    <div class="actions">
+      <button class="act like-btn">❤️<span>0</span></button>
+      <button class="act cmt-btn">💬<span>0</span></button>
+    </div>`;
+  const likeBtn=el.querySelector('.like-btn');
+  let likes=0,liked=false;
+  likeBtn.onclick=()=>{
+    liked=!liked;
+    likes+=liked?1:-1;
+    likeBtn.classList.toggle('liked',liked);
+    likeBtn.querySelector('span').textContent=likes;
+  };
+  const cmtBtn=el.querySelector('.cmt-btn');
+  let cmts=0;
+  cmtBtn.onclick=()=>{
+    const t=prompt('তোমার কমেন্ট লেখো:');
+    if(t){cmts++;cmtBtn.querySelector('span').textContent=cmts;}
+  };
+  reels.prepend(el);
+  vidFile.value='';
+  capTxt.value='';
+  upModal.classList.remove('open');
+  el.scrollIntoView({behavior:'smooth'});
+};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
+
+
+
